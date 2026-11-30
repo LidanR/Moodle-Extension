@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Moodle JCT Redesign",
   "description": "Improves the design and usability of moodle.jct.ac.il with modern styles and small layout tweaks.",
-  "version": "3.1.0",
+  "version": "3.2.1",
   "permissions": [
     "storage"
   ],
@@ -52,7 +52,6 @@
         "src/js/modals/settings-modal.js",
         "src/js/modals/assignments-modal.js",
         "src/js/modals/calendar-modal.js",
-        "src/js/modals/whats-new-modal.js",
         "src/js/main.js"
       ],
       "css": [

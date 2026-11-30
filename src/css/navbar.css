@@ -29,7 +29,7 @@ html.jct-dark.jct-moodle-redesign nav.navbar.fixed-top {
 	--jct-nav-hover-bg: rgba(51, 65, 85, 0.65);
 	--jct-nav-hover-border: #475569;
 	--jct-nav-active-bg: color-mix(in srgb, var(--jct-brand-start, #818cf8) 22%, transparent);
-	--jct-nav-active-text: #e0e7ff;
+	--jct-nav-active-text: var(--jct-brand-text, #e0e7ff);
 	--jct-nav-surface: #1e293b;
 	--jct-nav-surface-soft: #162033;
 	--jct-nav-divider: #334155;
@@ -894,11 +894,12 @@ html.jct-dark.jct-moodle-redesign nav.navbar .popover-region-footer-container:ho
 }
 
 .jct-moodle-redesign .drawer .list-group-item:hover {
-	background: #eef2ff !important;
+	background: var(--jct-brand-soft) !important;
+	color: var(--jct-brand-text) !important;
 }
 
 html.jct-dark.jct-moodle-redesign .drawer .list-group-item:hover {
-	background: #263348 !important;
+	background: var(--jct-brand-soft) !important;
 	color: #ffffff !important;
 }
 

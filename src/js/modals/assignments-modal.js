@@ -157,7 +157,7 @@
 							<div class="jct-filter-divider" style="height: 1px; width: 100%; margin-top: auto; flex-shrink: 0;"></div>
 
 							<div class="jct-filter-actions" style="display: flex; flex-direction: column; gap: 10px; padding-top: 4px; box-sizing: border-box; flex-shrink: 0;">
-								<button type="button" id="jct-refresh-assignments" style="padding: 12px; background: #3b82f6; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.875rem; transition: all 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2); box-sizing: border-box;" title="בדקו סטטוס הגשות מחדש">
+								<button type="button" id="jct-refresh-assignments" style="padding: 12px; background: var(--jct-brand-gradient); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.875rem; transition: all 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; box-shadow: 0 2px 6px var(--jct-brand-shadow); box-sizing: border-box;" title="בדקו סטטוס הגשות מחדש">
 									<span>🔄</span> בדקו הגשות
 								</button>
 								<button type="button" id="jct-rescan-assignments" style="padding: 12px; background: #f59e0b; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.875rem; transition: all 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; box-shadow: 0 2px 4px rgba(245, 158, 11, 0.2); box-sizing: border-box;" title="סריקה מחדש - סורקים את כל המטלות מחדש">

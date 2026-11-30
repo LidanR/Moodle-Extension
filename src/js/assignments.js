@@ -19,10 +19,8 @@
 
 	// ---- Parse Assignment / VPL Page (extracts dueDate, status, and grade in one pass) ----
 
-	function parseAssignmentPageHtml(html, assignmentUrl) {
-		const parser = new DOMParser();
-		const doc = parser.parseFromString(html, 'text/html');
-		const bodyText = doc.body ? (doc.body.textContent || doc.body.innerText || '') : html.replace(/<[^>]+>/g, ' ');
+	function parseAssignmentDocument(doc, assignmentUrl) {
+		const bodyText = doc && doc.body ? (doc.body.textContent || doc.body.innerText || '') : '';
 
 		// 1. Due date
 		let dueDate = null;
@@ -36,7 +34,7 @@
 		let grade = null;
 		const isVpl = Boolean(assignmentUrl && assignmentUrl.includes('/mod/vpl/'));
 
-		const rows = Array.from(doc.querySelectorAll('table.generaltable tr, table tr'));
+		const rows = doc ? Array.from(doc.querySelectorAll('table.generaltable tr, table tr')) : [];
 		const statusRow = rows.find((row) => {
 			const th = row.querySelector('th');
 			if (!th) return false;
@@ -101,6 +99,49 @@
 		}
 
 		return { dueDate, status, grade };
+	}
+
+	function parseAssignmentPageHtml(html, assignmentUrl) {
+		const parser = new DOMParser();
+		const doc = parser.parseFromString(html, 'text/html');
+		return parseAssignmentDocument(doc, assignmentUrl);
+	}
+
+	// Read live submission status / due date directly from the currently open assignment page
+	// instead of deleting the cached status (which caused submitted items to appear unsubmitted)
+	async function syncCurrentAssignmentPageStatus() {
+		const href = window.location.href;
+		if (!href.includes('/mod/assign/view.php') && !href.includes('/mod/vpl/view.php')) {
+			return;
+		}
+		const assignmentId = new URLSearchParams(window.location.search).get('id');
+		if (!assignmentId) return;
+
+		const parsed = parseAssignmentDocument(document, href);
+		const writes = [];
+
+		if (parsed.status) {
+			writes.push(
+				JCT.storage.mergeSubmissionStatusCache({
+					[`submission_status_${assignmentId}`]: {
+						status: parsed.status,
+						grade: parsed.grade,
+						timestamp: Date.now()
+					}
+				})
+			);
+		}
+		if (parsed.dueDate) {
+			writes.push(
+				JCT.storage.mergeDueDateCache({
+					[assignmentId]: parsed.dueDate.getTime()
+				})
+			);
+		}
+
+		if (writes.length > 0) {
+			await Promise.all(writes);
+		}
 	}
 
 	// ---- Gradebook Fetcher (Deduplicated per Course) ----
@@ -229,7 +270,7 @@
 			let pageGrade = cachedStatusEntry ? cachedStatusEntry.grade || null : null;
 
 			const needDueFetch = cachedDue === undefined;
-			const needStatusFetch = forceRefreshStatus;
+			const needStatusFetch = forceRefreshStatus || !cachedStatusEntry;
 
 			if ((needDueFetch || needStatusFetch) && assign.assignmentUrl) {
 				try {
@@ -488,7 +529,8 @@
 		getCourseGrades,
 		enrichAssignments,
 		collectUniqueCoursesFromPage,
-		scanAllCoursesForAssignments
+		scanAllCoursesForAssignments,
+		syncCurrentAssignmentPageStatus
 	};
 })(window.JCT = window.JCT || {});
 

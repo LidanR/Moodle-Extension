@@ -14,8 +14,7 @@
 		'.jct-scan-warning-modal',
 		'.jct-day-details-modal',
 		'.jct-event-edit-modal',
-		'.jct-todo-modal',
-		'.jct-whats-new-modal'
+		'.jct-todo-modal'
 	].join(', ');
 
 	let scheduled = false;
@@ -214,6 +213,9 @@
 					}
 					JCT.schedule.updateWeeklyScheduleView();
 				}
+				if (area === 'local' && (changes.submissionStatusCache || changes.dueDateCache)) {
+					JCT.schedule.updateWeeklyScheduleView();
+				}
 			});
 		}
 
@@ -287,13 +289,9 @@
 			window.location.href.includes('/mod/assign/view.php') ||
 			window.location.href.includes('/mod/vpl/view.php')
 		) {
-			const assignmentId = new URLSearchParams(window.location.search).get('id');
-			if (assignmentId) {
-				JCT.storage.clearSubmissionStatusForAssignment(assignmentId);
-			}
+			JCT.assignments.syncCurrentAssignmentPageStatus();
 		}
 
 		setupGlobalListeners();
-		JCT.modals.checkAndShowWhatsNew();
 	});
 })(window.JCT = window.JCT || {});

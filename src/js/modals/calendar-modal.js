@@ -36,7 +36,19 @@
 		`;
 		document.body.appendChild(modal);
 
+		const onStorageChanged = (changes, area) => {
+			if (area === 'local' && (changes.submissionStatusCache || changes.dueDateCache || changes.assignmentsCache)) {
+				renderCalendar();
+			}
+		};
+		if (chrome?.storage?.onChanged) {
+			chrome.storage.onChanged.addListener(onStorageChanged);
+		}
+
 		const closeModal = () => {
+			if (chrome?.storage?.onChanged) {
+				chrome.storage.onChanged.removeListener(onStorageChanged);
+			}
 			modal.remove();
 			JCT.schedule.updateWeeklyScheduleView();
 		};
@@ -139,15 +151,19 @@
 					if (event.type === 'assignment') {
 						const isOverdue = event.dueDate < now;
 						const isSubmitted = event.submissionStatus === 'submitted';
+						const isNotSubmitted = event.submissionStatus === 'not_submitted';
 
 						let color = '#2563eb';
-						let statusIcon = event.submissionStatus === 'not_submitted' ? '✗' : '';
+						let statusIcon = isNotSubmitted ? '✗' : '';
 						if (isSubmitted) {
 							color = '#16a34a';
 							statusIcon = '✓';
-						} else if (isOverdue) {
+						} else if (isOverdue && isNotSubmitted) {
 							color = '#eab308';
 							statusIcon = '✗';
+						} else if (isOverdue) {
+							color = '#64748b';
+							statusIcon = '';
 						}
 
 						const shortName = event.assignmentName.length > 12
@@ -226,18 +242,21 @@
 				if (event.type === 'assignment') {
 					const isOverdue = event.dueDate < now;
 					const isSubmitted = event.submissionStatus === 'submitted';
+					const isNotSubmitted = event.submissionStatus === 'not_submitted';
 
 					let statusBadge = '';
 					if (isSubmitted) {
 						statusBadge = '<span style="background: #16a34a; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; margin-right: 8px;">✓ הוגש</span>';
-					} else if (isOverdue) {
+					} else if (isNotSubmitted && isOverdue) {
 						statusBadge = '<span style="background: #eab308; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; margin-right: 8px;">✗ לא הוגש (באיחור)</span>';
-					} else if (event.submissionStatus === 'not_submitted') {
+					} else if (isNotSubmitted) {
 						statusBadge = '<span style="background: #2563eb; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; margin-right: 8px;">✗ לא הוגש</span>';
+					} else {
+						statusBadge = '<span style="background: #64748b; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; margin-right: 8px;">סטטוס לא נבדק</span>';
 					}
 
-					const overdueText = isOverdue && !isSubmitted ? '<span style="color: #eab308; font-weight: 600;">(באיחור)</span>' : '';
-					const borderCol = isSubmitted ? '#16a34a' : (isOverdue ? '#eab308' : '#2563eb');
+					const overdueText = isOverdue && isNotSubmitted ? '<span style="color: #eab308; font-weight: 600;">(באיחור)</span>' : '';
+					const borderCol = isSubmitted ? '#16a34a' : (isNotSubmitted && isOverdue ? '#eab308' : (isOverdue ? '#64748b' : '#2563eb'));
 
 					eventsHtml += `
 						<div class="jct-day-event-card" style="border-right: 4px solid ${borderCol};">
@@ -251,7 +270,7 @@
 							<div class="jct-day-event-meta" style="margin-bottom: 8px;">
 								<strong>תאריך יעד:</strong> ${event.dueDate.toLocaleDateString('he-IL')} ${event.dueDate.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })} ${overdueText}
 							</div>
-							<a href="${escapeHtml(event.assignmentUrl)}" target="_blank" style="display: inline-block; background: #2563eb; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 0.875rem;">
+							<a href="${escapeHtml(event.assignmentUrl)}" target="_blank" style="display: inline-block; background: var(--jct-brand-gradient); color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 0.875rem;">
 								פתח מטלה
 							</a>
 						</div>
@@ -263,7 +282,7 @@
 							<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
 								<h4 style="margin: 0; font-size: 1rem;">${escapeHtml(event.title)}</h4>
 								<div>
-									<button type="button" class="jct-edit-event-btn" data-event-id="${escapeHtml(event.id)}" style="background: #3b82f6; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; margin-left: 4px; font-size: 0.75rem;">ערוך</button>
+									<button type="button" class="jct-edit-event-btn" data-event-id="${escapeHtml(event.id)}" style="background: var(--jct-brand-gradient); color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; margin-left: 4px; font-size: 0.75rem;">ערוך</button>
 									<button type="button" class="jct-delete-event-btn" data-event-id="${escapeHtml(event.id)}" style="background: #dc2626; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.75rem;">מחק</button>
 								</div>
 							</div>
@@ -358,7 +377,7 @@
 					</div>
 					<div style="display: flex; gap: 12px; justify-content: flex-end;">
 						<button type="button" id="jct-event-cancel" style="padding: 8px 16px; background: #94a3b8; color: white; border: none; border-radius: 6px; cursor: pointer;">ביטול</button>
-						<button type="button" id="jct-event-save" style="padding: 8px 16px; background: #22c55e; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">שמור</button>
+						<button type="button" id="jct-event-save" style="padding: 8px 16px; background: var(--jct-brand-gradient); color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">שמור</button>
 					</div>
 				</div>
 			`;

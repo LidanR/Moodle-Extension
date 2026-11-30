@@ -50,8 +50,8 @@
 }
 
 .jct-moodle-redesign form.jct-course-search-form .input-group:focus-within {
-	border-color: #667eea !important;
-	box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.16), 0 4px 14px rgba(15, 23, 42, 0.07) !important;
+	border-color: var(--jct-brand-start) !important;
+	box-shadow: 0 0 0 3px var(--jct-brand-glow), 0 4px 14px rgba(15, 23, 42, 0.07) !important;
 }
 
 .jct-moodle-redesign form.jct-course-search-form label {
@@ -95,14 +95,14 @@
 	color: #ffffff !important;
 	font-size: 14px !important;
 	cursor: pointer !important;
-	box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3) !important;
+	box-shadow: 0 2px 6px var(--jct-brand-shadow) !important;
 	transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease !important;
 }
 
 .jct-moodle-redesign form.jct-course-search-form button.search-icon:hover,
 .jct-moodle-redesign form.jct-course-search-form button[type="submit"]:hover {
 	filter: brightness(1.06) !important;
-	box-shadow: 0 4px 10px rgba(102, 126, 234, 0.4) !important;
+	box-shadow: 0 4px 10px var(--jct-brand-shadow) !important;
 	transform: scale(1.03) !important;
 }
 
